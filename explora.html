@@ -32,10 +32,17 @@
             <!-- La experiencia inmersiva se inicia en la escena independiente y conserva sus diagnósticos WebXR. -->
             <section class="ar-section" aria-labelledby="mode-ar">
                 <h1 class="section-title-common" id="mode-ar">Realidad aumentada WebXR</h1>
-                <p class="ar-summary">Experiencia diseñada para dispositivos móviles compatibles con WebXR.</p>
-                <p>Abre la escena a pantalla completa, inicia AR y apunta una superficie iluminada. Toca el lugar elegido para colocar la placa y toca sus componentes para consultar sus fichas.</p>
+                <p class="ar-summary">Explora la placa base en tu entorno real.</p>
+                <!-- Los requisitos se presentan antes de iniciar la sesión inmersiva, sin solicitar permisos desde esta página. -->
+                <p><strong>Antes de empezar:</strong></p>
+                <ul>
+                    <li>Utiliza Google Chrome actualizado en un dispositivo Android compatible con WebXR y ARCore.</li>
+                    <li>Comprueba que los Servicios de Google Play para RA están instalados y habilitados.</li>
+                    <li>Permite que Chrome utilice la cámara en los ajustes del dispositivo y acepta los permisos de cámara o realidad aumentada cuando el navegador los solicite.</li>
+                </ul>
+                <p>Abre la experiencia, pulsa el botón AR y mueve lentamente el teléfono sobre una superficie bien iluminada. Cuando aparezca un círculo con un punto en el centro, sitúalo en el lugar elegido y toca la pantalla para colocar la placa. Después, toca sus componentes para consultar las fichas.</p>
                 <p id="ar-status" role="status">Comprobando compatibilidad WebXR con este dispositivo…</p>
-                <a id="ar-link" class="text-link" href="./escena-ar.html">Abrir escena AR a pantalla completa</a>
+                <a id="ar-link" class="text-link" href="./escena-ar.html">Iniciar realidad aumentada</a>
                 <p id="ar-fallback" class="fallback-message" hidden>Este navegador o dispositivo no admite immersive-ar. Puedes regresar a <a href="./index.html">Inicio</a> y utilizar la exploración tridimensional.</p>
             </section>
         </main>
