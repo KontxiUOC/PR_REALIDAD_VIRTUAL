@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Experiencia de realidad aumentada WebXR de la placa Gigabyte GA-8I945GMF, con colocación sobre superficies y selección de componentes.">
+    <title>Realidad aumentada — Tecnología en tus manos</title>
+
+    <!-- A-Frame establece la sesión WebXR y gestiona la cámara inmersiva del dispositivo. -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Inter:wght@400;500;600;700&amp;display=swap">
+    <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+    <script>
+        // Expone fichas reutilizables y conserva únicamente especificaciones contrastadas.
+        window.GIGABYTE_GA8I945GMF_COMPONENTS = {
+            model: 'Gigabyte GA-8I945GMF, revisión 1.x',
+            references: [
+                'https://www.gigabyte.com/Motherboard/GA-8I945GMF-rev-1x/sp',
+                'https://www.gigabyte.com/Motherboard/GA-8I945GMF-rev-1x/support#support-dl-manual'
+            ],
+            items: {
+                lga775: {
+                    name: 'Zócalo LGA775',
+                    label: 'LGA775',
+                    identification: 'Socket Intel LGA775 (Socket T).',
+                    description: 'Aloja el procesador y establece sus conexiones eléctricas con la placa. La compatibilidad concreta depende de la lista de CPU y de la versión de BIOS.',
+                    location: 'Zona superior derecha, rodeada por la alimentación del procesador.',
+                    relation: 'Se conecta al chipset Intel 945G y a los reguladores de tensión próximos.',
+                    anchor: [0.068, 0.036, -0.027]
+                },
+                ddr2: {
+                    name: 'Ranuras de memoria DDR2',
+                    label: 'DDR2',
+                    identification: '4 ranuras DDR2; hasta 4 GB, 1,8 V, doble canal y módulos DDR2-667/533/400.',
+                    description: 'Permiten instalar la memoria RAM, que mantiene temporalmente los datos e instrucciones usados por el procesador.',
+                    location: 'Mitad inferior derecha, en cuatro ranuras paralelas.',
+                    relation: 'El chipset 945G accede a la memoria; la capacidad máxima total indicada por GIGABYTE es 4 GB.',
+                    anchor: [0.037, 0.036, 0.071]
+                },
+                pcieX16: {
+                    name: 'Ranura PCI Express x16',
+                    label: 'PCIe x16',
+                    identification: '1 ranura PCI Express x16.',
+                    description: 'Conecta tarjetas de expansión que requieren un enlace de gran ancho de banda, especialmente tarjetas gráficas.',
+                    location: 'Zona central izquierda, junto a las ranuras PCI.',
+                    relation: 'El sistema también incorpora gráficos Intel GMA950 en el chipset 945G; la tarjeta gráfica es una expansión opcional.',
+                    anchor: [-0.039, 0.031, -0.028]
+                },
+                pcieX1: {
+                    name: 'Ranura PCI Express x1',
+                    label: 'PCIe x1',
+                    identification: '1 ranura PCI Express x1.',
+                    description: 'Admite tarjetas de expansión compatibles, como algunas tarjetas de red o controladoras.',
+                    location: 'Borde izquierdo, por encima de las ranuras PCI.',
+                    relation: 'Pertenece al sistema de expansión PCI Express del chipset.',
+                    anchor: [-0.105, 0.030, -0.071]
+                },
+                pci: {
+                    name: 'Ranuras PCI',
+                    label: 'PCI',
+                    identification: '2 ranuras PCI convencionales.',
+                    description: 'Permiten instalar tarjetas de expansión diseñadas para el bus PCI, habitual en equipos de generaciones anteriores.',
+                    location: 'Mitad izquierda, debajo de la ranura PCI Express x1.',
+                    relation: 'Son distintas de PCI Express: una tarjeta PCI no se instala en una ranura PCIe.',
+                    anchor: [-0.074, 0.030, -0.044]
+                },
+                northbridge: {
+                    name: 'Chipset norte Intel 945G',
+                    label: 'Chipset 945G',
+                    identification: 'Intel 945G Express con gráficos integrados Intel Graphics Media Accelerator 950 (GMA950).',
+                    description: 'Coordina funciones centrales de la plataforma, incluida la comunicación con la memoria y los gráficos integrados.',
+                    location: 'Zona central, bajo el disipador dorado.',
+                    relation: 'Se relaciona con el procesador, la memoria DDR2, la salida VGA y el chipset sur ICH7.',
+                    anchor: [-0.007, 0.036, -0.002]
+                },
+                southbridge: {
+                    name: 'Chipset sur Intel ICH7',
+                    label: 'Chipset ICH7',
+                    identification: 'Intel I/O Controller Hub 7 (ICH7).',
+                    description: 'Gestiona varias comunicaciones de entrada/salida de la placa y enlaza dispositivos periféricos con el sistema.',
+                    location: 'Mitad inferior izquierda, junto a las conexiones de almacenamiento.',
+                    relation: 'Controla interfaces de la placa como SATA, IDE/PATA y USB.',
+                    anchor: [-0.080, 0.030, 0.053]
+                },
+                sata: {
+                    name: 'Conectores SATA',
+                    label: 'SATA',
+                    identification: 'Interfaz SATA de hasta 3 Gb/s, gestionada por el chipset ICH7.',
+                    description: 'Conectan unidades de almacenamiento compatibles, como discos duros y unidades ópticas.',
+                    location: 'Borde inferior izquierdo, junto al chipset sur.',
+                    relation: 'Los datos pasan por el controlador de almacenamiento del ICH7; el cable de alimentación de la unidad es independiente.',
+                    anchor: [-0.090, 0.030, 0.083]
+                },
+                ide: {
+                    name: 'Conector IDE (PATA)',
+                    label: 'IDE / PATA',
+                    identification: 'Conector paralelo ATA de 40 pines.',
+                    description: 'Conecta unidades ATA/ATAPI de generaciones anteriores mediante un cable plano.',
+                    location: 'Borde inferior, a la izquierda del conector ATX principal.',
+                    relation: 'Comparte el subsistema de entrada/salida del chipset ICH7; no es el mismo estándar que SATA.',
+                    anchor: [-0.004, 0.030, 0.107]
+                },
+                atx24: {
+                    name: 'Conector principal ATX de 24 pines',
+                    label: 'ATX 24 pines',
+                    identification: 'Entrada principal de alimentación ATX, 24 contactos.',
+                    description: 'Recibe alimentación de la fuente y distribuye varias líneas de tensión a la placa.',
+                    location: 'Borde inferior derecho, junto a las ranuras de memoria.',
+                    relation: 'Complementa la alimentación auxiliar ATX12V de cuatro pines para el procesador.',
+                    anchor: [0.056, 0.030, 0.113]
+                },
+                atx12v: {
+                    name: 'Conector auxiliar ATX12V',
+                    label: 'ATX12V',
+                    identification: 'Conector de alimentación auxiliar de 4 pines.',
+                    description: 'Entrega alimentación de 12 V a la etapa reguladora que abastece al procesador.',
+                    location: 'Borde superior derecho, cerca del zócalo LGA775.',
+                    relation: 'Se utiliza junto con el conector ATX principal; no sustituye la alimentación de 24 pines.',
+                    anchor: [0.087, 0.030, -0.090]
+                },
+                cmos: {
+                    name: 'Pila RTC/CMOS',
+                    label: 'Pila CMOS',
+                    identification: 'Pila de respaldo del reloj en tiempo real (RTC) y de los datos de configuración.',
+                    description: 'Mantiene el reloj y ciertos ajustes cuando el equipo está desconectado de la alimentación principal.',
+                    location: 'Esquina inferior izquierda.',
+                    relation: 'La configuración se lee y aplica durante el arranque por medio del firmware BIOS.',
+                    anchor: [-0.096, 0.030, 0.108]
+                },
+                capacitors: {
+                    name: 'Condensadores de alimentación',
+                    label: 'Condensadores',
+                    identification: 'Componentes pasivos de filtrado y desacoplo; se resaltan las posiciones principales modeladas.',
+                    description: 'Ayudan a suavizar variaciones rápidas y a estabilizar la alimentación eléctrica de los circuitos.',
+                    location: 'Alrededor del zócalo y en la zona derecha de la placa.',
+                    relation: 'Trabajan con la etapa reguladora de tensión, especialmente cerca del procesador.',
+                    anchor: [0.083, 0.035, -0.045]
+                },
+                rearIO: {
+                    name: 'Puertos de entrada/salida traseros',
+                    label: 'Puertos traseros',
+                    identification: 'La ficha de la placa incluye PS/2, VGA, USB, RJ-45 Gigabit, audio HD, IEEE 1394 y conexiones serie/paralelo.',
+                    description: 'Permiten conectar periféricos externos, una pantalla, la red y dispositivos de audio.',
+                    location: 'A lo largo del borde superior de la placa.',
+                    relation: 'La VGA puede utilizar los gráficos GMA950 integrados; la escena agrupa esta zona en una selección.',
+                    anchor: [0.010, 0.030, -0.1135]
+                },
+                bios: {
+                    name: 'BIOS del sistema',
+                    label: 'BIOS',
+                    identification: 'Memoria flash que almacena el firmware de inicialización; no se deduce capacidad ni versión a partir de la fotografía.',
+                    description: 'Inicializa y comprueba el hardware y prepara el proceso de arranque del sistema operativo.',
+                    location: 'Zona central izquierda, junto a la serigrafía «BIOS».',
+                    relation: 'Lee los ajustes mantenidos por la pila RTC/CMOS y configura dispositivos como CPU y memoria.',
+                    anchor: [-0.076, 0.030, 0.016]
+                }
+            }
+        };
+
+        /**
+         * Gestiona la colocación mediante WebXR Hit Test y la exploración de los componentes.
+         * La cámara y el ciclo de sesión se delegan en A-Frame; las poses XR determinan
+         * la posición del modelo de escala física y el rayo de selección.
+         * Referencias: https://aframe.io/docs/1.6.0/ y https://immersive-web.github.io/hit-test/.
+         */
+        AFRAME.registerComponent('hit-test-webxr-directo', {
+            schema: {
+                reticle: { type: 'selector' },
+                target: { type: 'selector' },
+                image: { type: 'selector' }
+            },
+
+            init: function () {
+                this.status = document.querySelector('#estado');
+                this.diagnostics = document.querySelector('#diagnosticos');
+                this.reticle = this.data.reticle;
+                this.target = this.data.target;
+                this.image = this.data.image;
+                this.session = null;
+                this.hitTestSource = null;
+                this.referenceSpace = null;
+                this.lastHitMatrix = null;
+                this.hasReportedHit = false;
+                this.mode = 'placement';
+                this.hasPlaced = false;
+                this.selectedComponent = null;
+                this.hitAreas = [];
+                this.highlight = null;
+                this.blockSelectUntil = 0;
+                this.raycaster = new THREE.Raycaster();
+                this.rayOrigin = new THREE.Vector3();
+                this.rayDirection = new THREE.Vector3();
+                this.rayQuaternion = new THREE.Quaternion();
+                this.cameraQuaternion = new THREE.Quaternion();
+                this.boardQuaternion = new THREE.Quaternion();
+                this.rayScale = new THREE.Vector3();
+                this.modeLabel = document.querySelector('#modo');
+                this.instructions = document.querySelector('#instrucciones');
+                this.panel = document.querySelector('#panel');
+                this.repositionButton = document.querySelector('#recolocar-placa');
+                this.infoPanel = document.querySelector('#info-panel');
+                this.infoTitle = document.querySelector('#info-title');
+                this.infoIdentification = document.querySelector('#info-identification');
+                this.infoDescription = document.querySelector('#info-description');
+                this.infoLocation = document.querySelector('#info-location');
+                this.infoRelation = document.querySelector('#info-relation');
+                this.closeInfoButton = document.querySelector('#cerrar-info');
+                this.spatialLabel = document.querySelector('#etiqueta-espacial');
+                this.spatialLabelText = document.querySelector('#texto-etiqueta');
+                this.componentInfo = window.GIGABYTE_GA8I945GMF_COMPONENTS.items;
+
+                this.onEnterVR = this.onEnterVR.bind(this);
+                this.onExitVR = this.onExitVR.bind(this);
+                this.onSelect = this.onSelect.bind(this);
+                this.onSessionEnd = this.onSessionEnd.bind(this);
+                this.onImageLoad = this.onImageLoad.bind(this);
+                this.onImageError = this.onImageError.bind(this);
+                this.onReposition = this.onReposition.bind(this);
+                this.onCloseInfo = this.onCloseInfo.bind(this);
+                this.onBeforeXRSelect = this.onBeforeXRSelect.bind(this);
+                this.onPanelPointer = this.onPanelPointer.bind(this);
+
+                this.el.addEventListener('enter-vr', this.onEnterVR);
+                this.el.addEventListener('exit-vr', this.onExitVR);
+                this.image.addEventListener('load', this.onImageLoad);
+                this.image.addEventListener('error', this.onImageError);
+                this.repositionButton.addEventListener('click', this.onReposition);
+                this.closeInfoButton.addEventListener('click', this.onCloseInfo);
+                this.panel.addEventListener('beforexrselect', this.onBeforeXRSelect, true);
+                this.panel.addEventListener('pointerdown', this.onPanelPointer, true);
+
+                if (this.image.complete && this.image.naturalWidth) {
+                    this.onImageLoad();
+                }
+
+                this.updateModeUI();
+                this.report('Modo activo: colocación.');
+                this.report('Escena AR preparada. Pulsa el botón AR y busca una superficie.');
+                this.checkSupport();
+            },
+
+            remove: function () {
+                this.el.removeEventListener('enter-vr', this.onEnterVR);
+                this.el.removeEventListener('exit-vr', this.onExitVR);
+                this.image.removeEventListener('load', this.onImageLoad);
+                this.image.removeEventListener('error', this.onImageError);
+                this.repositionButton.removeEventListener('click', this.onReposition);
+                this.closeInfoButton.removeEventListener('click', this.onCloseInfo);
+                this.panel.removeEventListener('beforexrselect', this.onBeforeXRSelect, true);
+                this.panel.removeEventListener('pointerdown', this.onPanelPointer, true);
+                this.stopSession();
+            },
+
+            report: function (message) {
+                this.status.textContent = message;
+                var entry = document.createElement('li');
+                entry.textContent = new Date().toLocaleTimeString() + ' — ' + message;
+                this.diagnostics.prepend(entry);
+            },
+
+            modeName: function (mode) {
+                return mode === 'placement' ? 'colocación' : 'exploración';
+            },
+
+            updateModeUI: function () {
+                this.modeLabel.textContent = 'Modo: ' + this.modeName(this.mode);
+                this.instructions.textContent = this.mode === 'placement'
+                    ? (this.hasPlaced
+                        ? 'Apunta a una superficie y toca para colocar la placa de nuevo.'
+                        : 'Apunta a una superficie y toca para colocar la placa.')
+                    : 'Toca un componente resaltable para consultar su ficha técnica.';
+                this.repositionButton.hidden = !this.hasPlaced || this.mode === 'placement';
+            },
+
+            setMode: function (mode, reason) {
+                if (this.mode === mode) {
+                    return;
+                }
+
+                var previousMode = this.mode;
+                this.mode = mode;
+                this.updateModeUI();
+
+                if (mode === 'placement') {
+                    this.lastHitMatrix = null;
+                    this.hasReportedHit = false;
+                    this.reticle.object3D.visible = false;
+                } else {
+                    this.reticle.object3D.visible = false;
+                }
+
+                this.report('Cambio de modo: ' + this.modeName(previousMode) + ' → ' + this.modeName(mode) + (reason ? ' (' + reason + ').' : '.'));
+            },
+
+            onBeforeXRSelect: function (event) {
+                // El DOM Overlay consume la selección antes de que llegue a WebXR.
+                event.preventDefault();
+                this.blockSelectUntil = performance.now() + 700;
+            },
+
+            onPanelPointer: function (event) {
+                event.stopPropagation();
+                this.blockSelectUntil = performance.now() + 700;
+            },
+
+            onReposition: function (event) {
+                event.preventDefault();
+                event.stopPropagation();
+                this.blockSelectUntil = performance.now() + 700;
+                this.clearSelection();
+                this.setMode('placement', 'solicitud de recolocación');
+                this.report('Modo colocación activo. La placa conserva su posición hasta confirmar otra superficie.');
+            },
+
+            onCloseInfo: function (event) {
+                event.preventDefault();
+                event.stopPropagation();
+                this.blockSelectUntil = performance.now() + 700;
+                this.clearSelection();
+                this.report('Panel informativo cerrado; no queda ningún componente seleccionado.');
+            },
+
+            onImageLoad: function () {
+                var width = this.image.naturalWidth;
+                var height = this.image.naturalHeight;
+
+                if (width === height) {
+                    this.report('Textura cargada: ' + width + ' × ' + height + ' px; proporción 1:1.');
+                } else {
+                    this.report('Textura cargada: ' + width + ' × ' + height + ' px; puede deformarse en la base cuadrada.');
+                }
+            },
+
+            onImageError: function () {
+                this.report('Error al cargar assets/images/placa-gigabyte.webp; comprueba la ruta y sirve la página por HTTP o HTTPS.');
+            },
+
+            checkSupport: function () {
+                if (!window.isSecureContext) {
+                    this.report('Aviso: WebXR requiere HTTPS o localhost.');
+                }
+
+                if (!navigator.xr) {
+                    this.report('Este navegador no expone navigator.xr; no se puede iniciar WebXR.');
+                    return;
+                }
+
+                navigator.xr.isSessionSupported('immersive-ar').then(function (supported) {
+                    this.report(supported
+                        ? 'El navegador indica que immersive-ar está disponible.'
+                        : 'El navegador indica que immersive-ar no está disponible.');
+                }.bind(this)).catch(function (error) {
+                    this.report('No se pudo consultar el soporte WebXR: ' + error.message);
+                }.bind(this));
+            },
+
+            onEnterVR: function () {
+                this.startSession();
+            },
+
+            /**
+             * Obtiene la sesión iniciada por A-Frame y solicita el espacio de referencia
+             * y la fuente de Hit Test utilizados para localizar superficies reales.
+             */
+            startSession: async function () {
+                var renderer = this.el.sceneEl.renderer;
+                var session = renderer && renderer.xr && renderer.xr.getSession();
+
+                if (!session) {
+                    this.report('No se encontró una sesión WebXR immersive-ar activa.');
+                    return;
+                }
+
+                this.session = session;
+                session.addEventListener('select', this.onSelect);
+                session.addEventListener('end', this.onSessionEnd);
+                this.hitAreas = Array.prototype.slice.call(this.el.querySelectorAll('.zona-seleccionable'));
+                this.hitAreas.forEach(function (area) {
+                    var componentKey = area.getAttribute('data-component');
+                    area.object3D.traverse(function (object) {
+                        if (object.isMesh) {
+                            object.userData.componentKey = componentKey;
+                        }
+                    });
+                });
+                this.report('Sesión AR activa. Modo ' + this.modeName(this.mode) + '.');
+
+                try {
+                    var viewerSpace = await session.requestReferenceSpace('viewer');
+                    var hitTestSource = await session.requestHitTestSource({ space: viewerSpace });
+                    var referenceSpace = renderer.xr.getReferenceSpace();
+                    if (!referenceSpace) {
+                        referenceSpace = await session.requestReferenceSpace('local');
+                    }
+
+                    if (this.session !== session) {
+                        hitTestSource.cancel();
+                        return;
+                    }
+
+                    this.hitTestSource = hitTestSource;
+                    this.referenceSpace = referenceSpace;
+                    this.report(this.mode === 'placement'
+                        ? 'Hit Test activo. Busca una superficie y toca para colocar la placa.'
+                        : 'Hit Test activo. La placa permanece fija; toca solo los componentes resaltables.');
+                } catch (error) {
+                    this.report('No se pudo iniciar WebXR Hit Test: ' + error.message);
+                }
+            },
+
+            tick: function () {
+                this.updateSpatialLabel();
+
+                if (this.mode !== 'placement') {
+                    this.reticle.object3D.visible = false;
+                    return;
+                }
+
+                if (!this.session || !this.hitTestSource || !this.referenceSpace) {
+                    return;
+                }
+
+                var scene = this.el.sceneEl;
+                var frame = scene.frame || scene.renderer.xr.getFrame();
+                if (!frame) {
+                    return;
+                }
+
+                var results = frame.getHitTestResults(this.hitTestSource);
+                if (!results.length) {
+                    this.lastHitMatrix = null;
+                    this.reticle.object3D.visible = false;
+                    if (this.hasReportedHit) {
+                        this.report('La retícula ha perdido la superficie. Mueve el teléfono lentamente.');
+                        this.hasReportedHit = false;
+                    }
+                    return;
+                }
+
+                var pose = results[0].getPose(this.referenceSpace);
+                if (!pose) {
+                    return;
+                }
+
+                this.lastHitMatrix = new THREE.Matrix4().fromArray(pose.transform.matrix);
+                this.reticle.object3D.matrixAutoUpdate = false;
+                this.reticle.object3D.matrix.copy(this.lastHitMatrix);
+                this.reticle.object3D.matrixWorldNeedsUpdate = true;
+                this.reticle.object3D.visible = true;
+
+                if (!this.hasReportedHit) {
+                    this.report('Superficie detectada. Toca para colocar la placa.');
+                    this.hasReportedHit = true;
+                }
+            },
+
+            onSelect: function (event) {
+                var sourceMode = event.inputSource ? event.inputSource.targetRayMode : 'desconocido';
+                this.report('Evento select recibido; modo activo: ' + this.modeName(this.mode) + '; origen del rayo: ' + sourceMode + '.');
+
+                if (performance.now() < this.blockSelectUntil) {
+                    this.report('Evento select descartado para evitar una acción WebXR desde un control HTML.');
+                    return;
+                }
+
+                if (this.mode === 'placement') {
+                    this.placeBoard();
+                    return;
+                }
+
+                this.selectComponent(event);
+            },
+
+            placeBoard: function () {
+                if (!this.lastHitMatrix) {
+                    this.report('Resultado de colocación: no hay una superficie detectada bajo la retícula.');
+                    return;
+                }
+
+                // Mantiene las dimensiones reales al aplicar la matriz de pose de WebXR.
+                this.target.object3D.matrixAutoUpdate = false;
+                this.target.object3D.matrix.copy(this.lastHitMatrix);
+                this.target.object3D.matrix.scale(this.target.object3D.scale);
+                this.target.object3D.matrixWorldNeedsUpdate = true;
+                this.target.object3D.visible = true;
+                this.hasPlaced = true;
+                this.setMode('exploration', 'placa colocada');
+                this.report('Placa colocada. La recolocación queda bloqueada durante la exploración.');
+            },
+
+            selectComponent: function (event) {
+                if (!event.frame || !event.inputSource || !event.inputSource.targetRaySpace || !this.referenceSpace) {
+                    this.report('Resultado del rayo: no se dispone de una pose XR para calcular la intersección.');
+                    return;
+                }
+
+                var pose = event.frame.getPose(event.inputSource.targetRaySpace, this.referenceSpace);
+                if (!pose) {
+                    this.report('Resultado del rayo: la pose del dispositivo no está disponible.');
+                    return;
+                }
+
+                // El espacio del rayo XR usa -Z como dirección de avance.
+                var rayMatrix = new THREE.Matrix4().fromArray(pose.transform.matrix);
+                rayMatrix.decompose(this.rayOrigin, this.rayQuaternion, this.rayScale);
+                this.rayDirection.set(0, 0, -1).applyQuaternion(this.rayQuaternion).normalize();
+                this.raycaster.ray.origin.copy(this.rayOrigin);
+                this.raycaster.ray.direction.copy(this.rayDirection);
+                this.el.sceneEl.object3D.updateMatrixWorld(true);
+
+                var intersections = this.raycaster.intersectObjects(this.hitAreas.map(function (area) {
+                    return area.object3D;
+                }), true);
+
+                if (!intersections.length) {
+                    this.report('Resultado del rayo: sin intersección con las zonas seleccionables.');
+                    return;
+                }
+
+                var hitObject = intersections[0].object;
+                var componentKey = hitObject.userData.componentKey;
+                var component = this.componentInfo[componentKey];
+                if (!component) {
+                    this.report('Resultado del rayo: la intersección no corresponde a un componente habilitado.');
+                    return;
+                }
+
+                this.report('Resultado del rayo: intersección con ' + component.name + '.');
+                this.showComponent(componentKey);
+            },
+
+            showComponent: function (componentKey) {
+                var component = this.componentInfo[componentKey];
+                this.selectedComponent = componentKey;
+                this.infoTitle.textContent = component.name;
+                this.infoIdentification.textContent = component.identification;
+                this.infoDescription.textContent = component.description;
+                this.infoLocation.textContent = component.location;
+                this.infoRelation.textContent = component.relation;
+                this.infoPanel.hidden = false;
+                this.spatialLabelText.setAttribute('value', component.label || component.name);
+                this.spatialLabel.object3D.position.set(
+                    component.anchor[0],
+                    component.anchor[1],
+                    component.anchor[2]
+                );
+                this.spatialLabel.setAttribute('visible', true);
+                this.spatialLabel.object3D.visible = true;
+                this.highlightComponent(componentKey);
+                this.report('Componente seleccionado: ' + component.name + '.');
+            },
+
+            highlightComponent: function (componentKey) {
+                this.clearHighlight();
+                this.highlight = new THREE.Group();
+                this.hitAreas.forEach(function (area) {
+                    if (area.getAttribute('data-component') !== componentKey) {
+                        return;
+                    }
+
+                    var width = Number(area.getAttribute('width')) || 0.01;
+                    var height = Number(area.getAttribute('height')) || 0.01;
+                    var depth = Number(area.getAttribute('depth')) || 0.01;
+                    var geometry = new THREE.EdgesGeometry(new THREE.BoxGeometry(
+                        width + 0.002,
+                        height + 0.002,
+                        depth + 0.002
+                    ));
+                    var material = new THREE.LineBasicMaterial({
+                        color: 0xFFE000,
+                        depthTest: false,
+                        transparent: true,
+                        opacity: 1
+                    });
+                    var outline = new THREE.LineSegments(geometry, material);
+                    outline.position.copy(area.object3D.position);
+                    outline.rotation.copy(area.object3D.rotation);
+                    outline.scale.copy(area.object3D.scale);
+                    outline.renderOrder = 1000;
+                    outline.frustumCulled = false;
+                    this.highlight.add(outline);
+                }, this);
+
+                this.target.object3D.add(this.highlight);
+                this.target.object3D.updateMatrixWorld(true);
+            },
+
+            clearHighlight: function () {
+                if (!this.highlight) {
+                    return;
+                }
+
+                this.highlight.traverse(function (object) {
+                    if (object.geometry) {
+                        object.geometry.dispose();
+                    }
+                    if (object.material) {
+                        object.material.dispose();
+                    }
+                });
+                this.target.object3D.remove(this.highlight);
+                this.highlight = null;
+            },
+
+            clearSelection: function () {
+                this.selectedComponent = null;
+                this.clearHighlight();
+                this.spatialLabel.setAttribute('visible', false);
+                this.spatialLabel.object3D.visible = false;
+                this.infoPanel.hidden = true;
+            },
+
+            updateSpatialLabel: function () {
+                if (!this.selectedComponent || !this.el.sceneEl.camera) {
+                    return;
+                }
+
+                this.target.object3D.updateMatrixWorld(true);
+                this.spatialLabel.object3D.updateMatrixWorld(true);
+                this.el.sceneEl.camera.getWorldQuaternion(this.cameraQuaternion);
+                this.target.object3D.getWorldQuaternion(this.boardQuaternion);
+                this.spatialLabel.object3D.quaternion.copy(
+                    this.boardQuaternion.invert().multiply(this.cameraQuaternion)
+                );
+            },
+
+            onExitVR: function () {
+                this.stopSession();
+                this.report('Sesión AR finalizada.');
+            },
+
+            onSessionEnd: function () {
+                this.stopSession();
+            },
+
+            /** Libera los listeners y la fuente de Hit Test al finalizar la sesión inmersiva. */
+            stopSession: function () {
+                if (this.session) {
+                    this.session.removeEventListener('select', this.onSelect);
+                    this.session.removeEventListener('end', this.onSessionEnd);
+                }
+                if (this.hitTestSource) {
+                    this.hitTestSource.cancel();
+                }
+
+                this.session = null;
+                this.hitTestSource = null;
+                this.referenceSpace = null;
+                this.lastHitMatrix = null;
+                this.hasReportedHit = false;
+                this.clearSelection();
+                if (this.reticle) {
+                    this.reticle.object3D.visible = false;
+                }
+            }
+        });
+    </script>
+    <style>
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            overflow: hidden;
+            font-family: Arial, sans-serif;
+        }
+
+        #panel {
+            position: fixed;
+            z-index: 2;
+            top: 0.5rem;
+            left: 0.5rem;
+            width: min(14rem, calc(100vw - 1rem));
+            max-height: 24vh;
+            overflow-y: auto;
+            padding: 0.45rem 0.6rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 0.4rem;
+            background: rgba(0, 0, 0, 0.78);
+            color: #fff;
+            font-size: 0.78rem;
+            line-height: 1.35;
+        }
+
+        #panel h1 {
+            margin: 0 0 0.25rem;
+            font-size: 0.94rem;
+        }
+
+        #panel p {
+            margin: 0.25rem 0;
+        }
+
+        #estado {
+            padding: 0.35rem 0.45rem;
+            border-left: 2px solid #00e5ff;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        #panel details {
+            margin-top: 0.35rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            padding-top: 0.3rem;
+        }
+
+        #panel summary {
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        #modo {
+            display: block;
+            margin-bottom: 0.2rem;
+            color: #FFE000;
+        }
+
+        #recolocar-placa,
+        #cerrar-info {
+            min-height: 2.4rem;
+            padding: 0.45rem 0.7rem;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            border-radius: 0.35rem;
+            background: #174b62;
+            color: #fff;
+            font: inherit;
+            font-weight: bold;
+            touch-action: manipulation;
+        }
+
+        #recolocar-placa {
+            width: 100%;
+            margin-top: 0.35rem;
+        }
+
+        #info-panel {
+            position: fixed;
+            z-index: 4;
+            right: 0.5rem;
+            bottom: max(0.55rem, env(safe-area-inset-bottom));
+            left: 0.5rem;
+            width: min(22rem, calc(100vw - 1rem));
+            max-height: 30vh;
+            overflow-y: auto;
+            box-sizing: border-box;
+            margin: 0 auto;
+            padding: 0.65rem 0.75rem;
+            border: 1px solid rgba(255, 224, 0, 0.8);
+            border-radius: 0.5rem;
+            background: rgba(5, 10, 15, 0.92);
+            color: #fff;
+            box-shadow: 0 0.2rem 1rem rgba(0, 0, 0, 0.45);
+            font-size: 0.88rem;
+            line-height: 1.4;
+        }
+
+        #info-panel[hidden] {
+            display: none;
+        }
+
+        #info-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+
+        #info-title {
+            margin: 0;
+            color: #FFE000;
+            font-size: 1rem;
+        }
+
+        #info-description {
+            margin: 0.4rem 0 0;
+        }
+
+        #info-panel .info-field {
+            margin: 0.35rem 0 0;
+        }
+
+        #info-panel .info-field strong {
+            color: #bdeafa;
+        }
+
+        #cerrar-info {
+            flex: 0 0 auto;
+            min-width: 2.6rem;
+            padding: 0.35rem 0.55rem;
+            background: #303943;
+        }
+
+        #diagnosticos {
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+            max-height: 10vh;
+            overflow-y: auto;
+            margin: 0.3rem 0 0;
+            padding: 0;
+            list-style: none;
+            font-size: 0.66rem;
+        }
+
+        #diagnosticos li {
+            padding: 0.25rem 0.35rem;
+            border-radius: 0.2rem;
+            background: rgba(255, 255, 255, 0.08);
+            overflow-wrap: anywhere;
+        }
+
+        @media (max-width: 480px) {
+            #panel {
+                width: min(12rem, calc(100vw - 1rem));
+                max-height: 22vh;
+                font-size: 0.7rem;
+            }
+
+            #info-panel {
+                bottom: max(0.4rem, env(safe-area-inset-bottom));
+                max-height: 30vh;
+                padding: 0.55rem 0.65rem;
+                font-size: 0.8rem;
+            }
+
+            #diagnosticos {
+                max-height: 10vh;
+            }
+        }
+
+        /* Identidad editorial del sitio. El fondo general permanece transparente para
+           que la composición de WebXR muestre el entorno real. Solo los paneles tienen fondo. */
+        body {
+            font-family: Inter, Arial, sans-serif;
+        }
+
+        #panel,
+        #info-panel {
+            background: rgba(231, 231, 228, 0.94);
+            color: #171717;
+            border: 1px solid rgba(23, 23, 23, 0.22);
+            border-radius: 0;
+            box-shadow: none;
+        }
+
+        #panel h1,
+        #info-title {
+            font-family: "Barlow Condensed", "Arial Narrow", Impact, sans-serif;
+            text-transform: uppercase;
+            font-weight: 800;
+        }
+
+        #modo,
+        #info-title {
+            color: #A63C18;
+        }
+
+        #estado {
+            background: rgba(255, 255, 255, 0.3);
+            border-left-color: #C94B20;
+        }
+
+        #panel details {
+            border-top-color: rgba(23, 23, 23, 0.22);
+        }
+
+        #info-panel .info-field strong {
+            color: #171717;
+        }
+
+        #recolocar-placa,
+        #cerrar-info {
+            background: #E7E7E4;
+            color: #171717;
+            border: 1px solid rgba(23, 23, 23, 0.4);
+            border-radius: 0;
+        }
+    </style>
+</head>
+<body>
+    <main id="panel" aria-live="polite">
+        <h1>Tecnología en tus manos</h1>
+        <p id="modo"><strong>Modo: colocación</strong></p>
+        <p id="estado" role="status">Preparando WebXR…</p>
+        <p id="instrucciones">Pulsa el botón AR, apunta a una superficie y toca para colocar la placa.</p>
+        <button id="recolocar-placa" type="button" hidden>Recolocar placa</button>
+
+        <section id="info-panel" aria-live="polite" aria-labelledby="info-title" hidden>
+            <div id="info-header">
+                <h2 id="info-title"></h2>
+                <button id="cerrar-info" type="button" aria-label="Cerrar información">Cerrar</button>
+            </div>
+            <p class="info-field"><strong>Identificación:</strong> <span id="info-identification"></span></p>
+            <p id="info-description"></p>
+            <p class="info-field"><strong>Ubicación:</strong> <span id="info-location"></span></p>
+            <p class="info-field"><strong>Relación:</strong> <span id="info-relation"></span></p>
+        </section>
+
+        <!-- El historial solo ocupa espacio al desplegar el diagnóstico. -->
+        <details>
+            <summary>Diagnóstico</summary>
+            <ol id="diagnosticos"></ol>
+        </details>
+    </main>
+
+    <!-- Escena inmersiva independiente. No se asigna un fondo opaco ni una cámara orbital:
+         la vista del entorno y las poses de cámara proceden de la sesión WebXR. -->
+    <a-scene
+        webxr="referenceSpaceType: local; requiredFeatures: local; optionalFeatures: hit-test, dom-overlay; overlayElement: #panel"
+        xr-mode-ui="XRMode: ar; enterAREnabled: true; enterVREnabled: false"
+        hit-test-webxr-directo="reticle: #reticula; target: #placa-gigabyte; image: #textura-placa">
+
+        <a-assets timeout="10000">
+            <img
+                id="textura-placa"
+                src="assets/images/placa-gigabyte.webp"
+                alt="Fotografía superior de una placa base Gigabyte">
+        </a-assets>
+
+        <!-- Origen de la foto en el centro; la cara texturizada está a Y=0,00081 m. -->
+        <a-entity id="placa-gigabyte" visible="false">
+            <a-box
+                width="0.244"
+                height="0.0016"
+                depth="0.244"
+                color="#172b3b"
+                material="roughness: 1; metalness: 0">
+            </a-box>
+            <a-plane
+                position="0 0.00081 0"
+                width="0.244"
+                height="0.244"
+                rotation="-90 0 0"
+                material="src: #textura-placa; shader: flat; side: double">
+            </a-plane>
+
+            <!-- Se mantiene el centro del zócalo (u≈0,78; v≈0,39) y se separan marco y palanca. -->
+            <a-entity id="socket-cpu-lga775" position="0.068 0.00214 -0.027">
+                <!-- El marco metálico se compone de cuatro perfiles; el centro permanece abierto. -->
+                <a-entity id="marco-metalico-lga775">
+                    <a-box position="0 0 0.0262" width="0.052" height="0.0025" depth="0.0024" color="#B7BEC1" material="roughness: 0.45; metalness: 0.35"></a-box>
+                    <a-box position="0 0 -0.0262" width="0.052" height="0.0025" depth="0.0024" color="#B7BEC1" material="roughness: 0.45; metalness: 0.35"></a-box>
+                    <a-box position="0.0248 0 0" width="0.0024" height="0.0025" depth="0.050" color="#B7BEC1" material="roughness: 0.45; metalness: 0.35"></a-box>
+                    <a-box position="-0.0248 0 0" width="0.0024" height="0.0025" depth="0.050" color="#B7BEC1" material="roughness: 0.45; metalness: 0.35"></a-box>
+                </a-entity>
+
+                <!-- La palanca se representa como un estribo fino junto al lateral izquierdo del marco. -->
+                <a-entity id="palanca-retencion-lga775" position="0 0.0015 0">
+                    <a-box position="-0.030 0 0" width="0.0016" height="0.0014" depth="0.040" color="#AAB1B3" material="roughness: 0.4; metalness: 0.45"></a-box>
+                    <a-box position="-0.0285 0 -0.0195" width="0.0045" height="0.0014" depth="0.0016" color="#AAB1B3" material="roughness: 0.4; metalness: 0.45"></a-box>
+                    <a-box position="-0.0285 0 0.0195" width="0.0045" height="0.0014" depth="0.0016" color="#AAB1B3" material="roughness: 0.4; metalness: 0.45"></a-box>
+                </a-entity>
+            </a-entity>
+
+            <!-- Se conservan las cuatro DDR2 de V4.2; la fila avanza hacia +Z. -->
+            <a-entity id="ranura-ddr2-1" position="0.037 0.00189 0.0556">
+                <a-box position="0 0 -0.0017" width="0.151" height="0.002" depth="0.0016" color="#C9A444"></a-box>
+                <a-box position="0 0 0.0017" width="0.151" height="0.002" depth="0.0016" color="#C9A444"></a-box>
+            </a-entity>
+            <a-entity id="ranura-ddr2-2" position="0.037 0.00189 0.0625">
+                <a-box position="0 0 -0.0017" width="0.151" height="0.002" depth="0.0016" color="#A93632"></a-box>
+                <a-box position="0 0 0.0017" width="0.151" height="0.002" depth="0.0016" color="#A93632"></a-box>
+            </a-entity>
+            <a-entity id="ranura-ddr2-3" position="0.037 0.00189 0.0791">
+                <a-box position="0 0 -0.0017" width="0.151" height="0.002" depth="0.0016" color="#C9A444"></a-box>
+                <a-box position="0 0 0.0017" width="0.151" height="0.002" depth="0.0016" color="#C9A444"></a-box>
+            </a-entity>
+            <a-entity id="ranura-ddr2-4" position="0.037 0.00189 0.0860">
+                <a-box position="0 0 -0.0017" width="0.151" height="0.002" depth="0.0016" color="#A93632"></a-box>
+                <a-box position="0 0 0.0017" width="0.151" height="0.002" depth="0.0016" color="#A93632"></a-box>
+            </a-entity>
+
+            <!-- Aletas más estrechas, centradas en (u≈0,47; v≈0,49), sin base opaca. -->
+            <a-entity id="disipador-chipset" position="-0.007 0.00366 -0.002">
+                <a-box position="0 0 -0.0205" width="0.044" height="0.0055" depth="0.0028" color="#C49A45" material="roughness: 0.85; metalness: 0.12"></a-box>
+                <a-box position="0 0 -0.0123" width="0.044" height="0.0055" depth="0.0028" color="#C49A45" material="roughness: 0.85; metalness: 0.12"></a-box>
+                <a-box position="0 0 -0.0041" width="0.044" height="0.0055" depth="0.0028" color="#C49A45" material="roughness: 0.85; metalness: 0.12"></a-box>
+                <a-box position="0 0 0.0041" width="0.044" height="0.0055" depth="0.0028" color="#C49A45" material="roughness: 0.85; metalness: 0.12"></a-box>
+                <a-box position="0 0 0.0123" width="0.044" height="0.0055" depth="0.0028" color="#C49A45" material="roughness: 0.85; metalness: 0.12"></a-box>
+                <a-box position="0 0 0.0205" width="0.044" height="0.0055" depth="0.0028" color="#C49A45" material="roughness: 0.85; metalness: 0.12"></a-box>
+            </a-entity>
+
+            <!-- Los perfiles interrumpidos reproducen las llaves de las ranuras PCI Express. -->
+            <a-entity id="ranura-pcie-x1" position="-0.105 0.00189 -0.071">
+                <a-box position="-0.003 0 -0.010" width="0.0022" height="0.0025" depth="0.012" color="#24292B"></a-box>
+                <a-box position="-0.003 0 0.0095" width="0.0022" height="0.0025" depth="0.013" color="#24292B"></a-box>
+                <a-box position="0.003 0 -0.010" width="0.0022" height="0.0025" depth="0.012" color="#24292B"></a-box>
+                <a-box position="0.003 0 0.0095" width="0.0022" height="0.0025" depth="0.013" color="#24292B"></a-box>
+            </a-entity>
+            <a-entity id="ranura-pcie-x16" position="-0.039 0.00189 -0.028">
+                <a-box position="-0.003 0 -0.025" width="0.0022" height="0.0026" depth="0.040" color="#252A2C"></a-box>
+                <a-box position="-0.003 0 0.025" width="0.0022" height="0.0026" depth="0.040" color="#252A2C"></a-box>
+                <a-box position="0.003 0 -0.025" width="0.0022" height="0.0026" depth="0.040" color="#252A2C"></a-box>
+                <a-box position="0.003 0 0.025" width="0.0022" height="0.0026" depth="0.040" color="#252A2C"></a-box>
+            </a-entity>
+            <!-- Las PCI conservan una abertura central; se distinguen labios y muescas de fijación. -->
+            <a-entity id="ranura-pci-1" position="-0.085 0.00189 -0.044">
+                <a-box position="-0.0032 0 -0.025" width="0.0022" height="0.0025" depth="0.040" color="#D8D4C9"></a-box>
+                <a-box position="-0.0032 0 0.025" width="0.0022" height="0.0025" depth="0.040" color="#D8D4C9"></a-box>
+                <a-box position="0.0032 0 -0.025" width="0.0022" height="0.0025" depth="0.040" color="#D8D4C9"></a-box>
+                <a-box position="0.0032 0 0.025" width="0.0022" height="0.0025" depth="0.040" color="#D8D4C9"></a-box>
+            </a-entity>
+            <a-entity id="ranura-pci-2" position="-0.063 0.00189 -0.044">
+                <a-box position="-0.0032 0 -0.025" width="0.0022" height="0.0025" depth="0.040" color="#D8D4C9"></a-box>
+                <a-box position="-0.0032 0 0.025" width="0.0022" height="0.0025" depth="0.040" color="#D8D4C9"></a-box>
+                <a-box position="0.0032 0 -0.025" width="0.0022" height="0.0025" depth="0.040" color="#D8D4C9"></a-box>
+                <a-box position="0.0032 0 0.025" width="0.0022" height="0.0025" depth="0.040" color="#D8D4C9"></a-box>
+            </a-entity>
+
+            <!-- Centro (u≈0,11; v≈0,94), diámetro 19 mm; queda visible el borde de la moneda fotografiada. -->
+            <a-entity id="pila-cmos" position="-0.096 0 0.108">
+                <a-cylinder
+                    position="0 0.00261 0"
+                    radius="0.0095"
+                    height="0.0034"
+                    color="#343A3D"
+                    segments-radial="12">
+                </a-cylinder>
+                <a-cylinder
+                    position="0 0.00501 0"
+                    radius="0.0085"
+                    height="0.0012"
+                    color="#A9AFB0"
+                    material="roughness: 0.35; metalness: 0.45"
+                    segments-radial="12">
+                </a-cylinder>
+            </a-entity>
+
+            <!-- Seis condensadores principales según la zona VRM y el lateral derecho de la foto. -->
+            <a-entity id="condensadores-principales">
+                <a-entity id="condensador-vrm-1" position="0.034 0.00491 -0.090">
+                    <a-cylinder radius="0.0042" height="0.008" color="#9FA8AA" material="roughness: 0.5; metalness: 0.25" segments-radial="12"></a-cylinder>
+                </a-entity>
+                <a-entity id="condensador-vrm-2" position="0.053 0.00491 -0.090">
+                    <a-cylinder radius="0.0042" height="0.008" color="#9FA8AA" material="roughness: 0.5; metalness: 0.25" segments-radial="12"></a-cylinder>
+                </a-entity>
+                <a-entity id="condensador-vrm-3" position="0.066 0.00491 -0.087">
+                    <a-cylinder radius="0.0042" height="0.008" color="#9FA8AA" material="roughness: 0.5; metalness: 0.25" segments-radial="12"></a-cylinder>
+                </a-entity>
+                <a-entity id="condensador-vrm-4" position="0.112 0.00491 -0.047">
+                    <a-cylinder radius="0.0042" height="0.008" color="#9FA8AA" material="roughness: 0.5; metalness: 0.25" segments-radial="12"></a-cylinder>
+                </a-entity>
+                <a-entity id="condensador-vrm-5" position="0.112 0.00491 -0.022">
+                    <a-cylinder radius="0.0042" height="0.008" color="#9FA8AA" material="roughness: 0.5; metalness: 0.25" segments-radial="12"></a-cylinder>
+                </a-entity>
+                <a-entity id="condensador-vrm-6" position="0.112 0.00491 0.002">
+                    <a-cylinder radius="0.0042" height="0.008" color="#9FA8AA" material="roughness: 0.5; metalness: 0.25" segments-radial="12"></a-cylinder>
+                </a-entity>
+            </a-entity>
+
+            <!-- Chipset sur: centro (u≈0,17; v≈0,72), huella aproximada 28 × 28 mm. -->
+            <a-entity id="chipset-sur" position="-0.080 0 0.053">
+                <a-box
+                    position="0 0.00191 0"
+                    width="0.028"
+                    height="0.0018"
+                    depth="0.028"
+                    color="#31564D">
+                </a-box>
+                <a-box
+                    position="0 0.00361 0"
+                    width="0.022"
+                    height="0.0014"
+                    depth="0.022"
+                    color="#202B2A">
+                </a-box>
+            </a-entity>
+
+            <!-- SATA en (u≈0,09 y 0,17; v≈0,84); carcasas de 16 × 20 mm, menores que su zona fotográfica. -->
+            <a-entity id="conector-sata-1" position="-0.100 0.00391 0.083">
+                <a-box width="0.016" height="0.006" depth="0.020" color="#D98A24"></a-box>
+                <a-box position="0 0.0035 0" width="0.011" height="0.001" depth="0.012" color="#272B29"></a-box>
+            </a-entity>
+            <a-entity id="conector-sata-2" position="-0.081 0.00391 0.083">
+                <a-box width="0.016" height="0.006" depth="0.020" color="#D98A24"></a-box>
+                <a-box position="0 0.0035 0" width="0.011" height="0.001" depth="0.012" color="#272B29"></a-box>
+            </a-entity>
+
+            <!-- El centro del IDE se desplaza 3 mm hacia +Z; el ATX24 conserva la referencia fotográfica. -->
+            <a-entity id="conector-ide" position="-0.004 0.00391 0.107">
+                <!-- Los perfiles rojos forman una abertura de 54 × 6,4 mm sin tapar los pines fotografiados. -->
+                <a-box position="0 0 -0.0041" width="0.060" height="0.006" depth="0.0018" color="#A92F2F"></a-box>
+                <a-box position="0 0 0.0041" width="0.060" height="0.006" depth="0.0018" color="#A92F2F"></a-box>
+                <a-box position="-0.0285 0 0" width="0.003" height="0.006" depth="0.0064" color="#A92F2F"></a-box>
+                <a-box position="0.0285 0 0" width="0.003" height="0.006" depth="0.0064" color="#A92F2F"></a-box>
+            </a-entity>
+            <a-entity id="conector-atx-24pin" position="0.056 0.00541 0.113">
+                <a-box width="0.052" height="0.009" depth="0.014" color="#D8D8D2"></a-box>
+                <a-box position="0 0.005 0" width="0.044" height="0.001" depth="0.008" color="#343A39"></a-box>
+            </a-entity>
+            <!-- ATX auxiliar de cuatro pines, próximo al borde superior derecho (u≈0,86; v≈0,13). -->
+            <a-entity id="conector-atx-12v" position="0.087 0.00391 -0.090">
+                <a-box width="0.016" height="0.006" depth="0.012" color="#D9D9D2"></a-box>
+                <a-box position="0 0.0035 0" width="0.010" height="0.001" depth="0.007" color="#292E2E"></a-box>
+            </a-entity>
+
+            <!-- Puertos traseros sobre el borde superior (v≈0,04; Z≈−0,112 m), a lo largo del eje X. -->
+            <a-entity id="puerto-trasero-ps2" position="-0.063 0.00341 -0.1135">
+                <a-box width="0.018" height="0.005" depth="0.014" color="#555B61"></a-box>
+                <a-box position="0 0.00285 0" width="0.011" height="0.0007" depth="0.008" color="#574A6A"></a-box>
+            </a-entity>
+            <a-entity id="puerto-trasero-usb-1" position="-0.024 0.00341 -0.1135">
+                <a-box width="0.025" height="0.005" depth="0.014" color="#878D8E"></a-box>
+                <a-box position="0 0.00285 0" width="0.017" height="0.0007" depth="0.008" color="#24292A"></a-box>
+            </a-entity>
+            <a-entity id="puerto-trasero-vga" position="0.007 0.00341 -0.1135">
+                <a-box width="0.028" height="0.005" depth="0.014" color="#9DA1A0"></a-box>
+                <a-box position="0 0.00285 0" width="0.019" height="0.0007" depth="0.008" color="#344E63"></a-box>
+            </a-entity>
+            <a-entity id="puerto-trasero-usb-lan" position="0.039 0.00341 -0.1135">
+                <a-box width="0.020" height="0.005" depth="0.014" color="#858B8D"></a-box>
+                <a-box position="0 0.00285 0" width="0.013" height="0.0007" depth="0.008" color="#252A2B"></a-box>
+            </a-entity>
+            <a-entity id="puerto-trasero-db25" position="0.083 0.00341 -0.1135">
+                <a-box width="0.030" height="0.005" depth="0.014" color="#8F9291"></a-box>
+                <a-box position="0 0.00285 0" width="0.021" height="0.0007" depth="0.008" color="#534859"></a-box>
+            </a-entity>
+
+            <!-- Las zonas transparentes amplían el área táctil sin alterar la geometría visible. -->
+            <a-box
+                id="zona-hit-lga775"
+                class="zona-seleccionable"
+                data-component="lga775"
+                position="0.068 0.007 -0.027"
+                width="0.062"
+                height="0.016"
+                depth="0.062"
+                material="shader: flat; color: #FFFFFF; transparent: true; opacity: 0; depthWrite: false">
+            </a-box>
+            <a-box
+                id="zona-hit-ddr2-1"
+                class="zona-seleccionable"
+                data-component="ddr2"
+                position="0.037 0.0085 0.0556"
+                width="0.158"
+                height="0.014"
+                depth="0.012"
+                material="shader: flat; color: #FFFFFF; transparent: true; opacity: 0; depthWrite: false">
+            </a-box>
+            <a-box
+                id="zona-hit-ddr2-2"
+                class="zona-seleccionable"
+                data-component="ddr2"
+                position="0.037 0.0085 0.0625"
+                width="0.158"
+                height="0.014"
+                depth="0.012"
+                material="shader: flat; color: #FFFFFF; transparent: true; opacity: 0; depthWrite: false">
+            </a-box>
+            <a-box
+                id="zona-hit-ddr2-3"
+                class="zona-seleccionable"
+                data-component="ddr2"
+                position="0.037 0.0085 0.0791"
+                width="0.158"
+                height="0.014"
+                depth="0.012"
+                material="shader: flat; color: #FFFFFF; transparent: true; opacity: 0; depthWrite: false">
+            </a-box>
+            <a-box
+                id="zona-hit-ddr2-4"
+                class="zona-seleccionable"
+                data-component="ddr2"
+                position="0.037 0.0085 0.0860"
+                width="0.158"
+                height="0.014"
+                depth="0.012"
+                material="shader: flat; color: #FFFFFF; transparent: true; opacity: 0; depthWrite: false">
+            </a-box>
+            <a-box
+                id="zona-hit-pcie-x16"
+                class="zona-seleccionable"
+                data-component="pcieX16"
+                position="-0.039 0.008 -0.028"
+                width="0.012"
+                height="0.016"
+                depth="0.096"
+                material="shader: flat; color: #FFFFFF; transparent: true; opacity: 0; depthWrite: false">
+            </a-box>
+
+            <!-- Cada hitbox se ajusta al componente para evitar interferencias entre categorías. -->
+            <a-box id="zona-hit-pcie-x1" class="zona-seleccionable" data-component="pcieX1"
+                position="-0.105 0.008 -0.071" width="0.012" height="0.016" depth="0.038"
+                material="shader: flat; color: #FFFFFF; transparent: true; opacity: 0; depthWrite: false"></a-box>
+            <a-box id="zona-hit-pci-1" class="zona-seleccionable" data-component="pci"
+                position="-0.085 0.008 -0.044" width="0.012" height="0.016" depth="0.096"
+                material="shader: flat; color: #FFFFFF; transparent: true; opacity: 0; depthWrite: false"></a-box>
+            <a-box id="zona-hit-pci-2" class="zona-seleccionable" data-component="pci"
+                position="-0.063 0.008 -0.044" width="0.012" height="0.016" depth="0.096"
+                material="shader: flat; color: #FFFFFF; transparent: true; opacity: 0; depthWrite: false"></a-box>
+            <a-box id="zona-hit-chipset-norte" class="zona-seleccionable" data-component="northbridge"
+                position="-0.007 0.008 -0.002" width="0.050" height="0.016" depth="0.054"
+                material="shader: flat; color: #FFFFFF; transparent: true; opacity: 0; depthWrite: false"></a-box>
+            <a-box id="zona-hit-chipset-sur" class="zona-seleccionable" data-component="southbridge"
+                position="-0.080 0.008 0.053" width="0.034" height="0.016" depth="0.034"
+                material="shader: flat; color: #FFFFFF; transparent: true; opacity: 0; depthWrite: false"></a-box>
+            <a-box id="zona-hit-sata-1" class="zona-seleccionable" data-component="sata"
+                position="-0.100 0.008 0.083" width="0.018" height="0.016" depth="0.022"
+                material="shader: flat; color: #FFFFFF; transparent: true; opacity: 0; depthWrite: false"></a-box>
+            <a-box id="zona-hit-sata-2" class="zona-seleccionable" data-component="sata"
+                position="-0.081 0.008 0.083" width="0.018" height="0.016" depth="0.022"
+                material="shader: flat; color: #FFFFFF; transparent: true; opacity: 0; depthWrite: false"></a-box>
+            <a-box id="zona-hit-ide" class="zona-seleccionable" data-component="ide"
+                position="-0.004 0.009 0.107" width="0.062" height="0.016" depth="0.012"
+                material="shader: flat; color: #FFFFFF; transparent: true; opacity: 0; depthWrite: false"></a-box>
+            <a-box id="zona-hit-atx-24pin" class="zona-seleccionable" data-component="atx24"
+                position="0.056 0.010 0.113" width="0.054" height="0.018" depth="0.018"
+                material="shader: flat; color: #FFFFFF; transparent: true; opacity: 0; depthWrite: false"></a-box>
+            <a-box id="zona-hit-atx12v" class="zona-seleccionable" data-component="atx12v"
+                position="0.087 0.009 -0.090" width="0.020" height="0.016" depth="0.018"
+                material="shader: flat; color: #FFFFFF; transparent: true; opacity: 0; depthWrite: false"></a-box>
+            <a-box id="zona-hit-pila-cmos" class="zona-seleccionable" data-component="cmos"
+                position="-0.096 0.009 0.108" width="0.022" height="0.016" depth="0.022"
+                material="shader: flat; color: #FFFFFF; transparent: true; opacity: 0; depthWrite: false"></a-box>
+            <a-box id="zona-hit-condensador-vrm-1" class="zona-seleccionable" data-component="capacitors"
+                position="0.034 0.009 -0.090" width="0.012" height="0.016" depth="0.012"
+                material="shader: flat; color: #FFFFFF; transparent: true; opacity: 0; depthWrite: false"></a-box>
+            <a-box id="zona-hit-condensador-vrm-2" class="zona-seleccionable" data-component="capacitors"
+                position="0.053 0.009 -0.090" width="0.012" height="0.016" depth="0.012"
+                material="shader: flat; color: #FFFFFF; transparent: true; opacity: 0; depthWrite: false"></a-box>
+            <a-box id="zona-hit-condensador-vrm-3" class="zona-seleccionable" data-component="capacitors"
+                position="0.066 0.009 -0.087" width="0.012" height="0.016" depth="0.012"
+                material="shader: flat; color: #FFFFFF; transparent: true; opacity: 0; depthWrite: false"></a-box>
+            <a-box id="zona-hit-condensador-vrm-4" class="zona-seleccionable" data-component="capacitors"
+                position="0.112 0.009 -0.047" width="0.012" height="0.016" depth="0.012"
+                material="shader: flat; color: #FFFFFF; transparent: true; opacity: 0; depthWrite: false"></a-box>
+            <a-box id="zona-hit-condensador-vrm-5" class="zona-seleccionable" data-component="capacitors"
+                position="0.112 0.009 -0.022" width="0.012" height="0.016" depth="0.012"
+                material="shader: flat; color: #FFFFFF; transparent: true; opacity: 0; depthWrite: false"></a-box>
+            <a-box id="zona-hit-condensador-vrm-6" class="zona-seleccionable" data-component="capacitors"
+                position="0.112 0.009 0.002" width="0.012" height="0.016" depth="0.012"
+                material="shader: flat; color: #FFFFFF; transparent: true; opacity: 0; depthWrite: false"></a-box>
+            <a-box id="zona-hit-puertos-traseros" class="zona-seleccionable" data-component="rearIO"
+                position="0.010 0.009 -0.1135" width="0.180" height="0.018" depth="0.022"
+                material="shader: flat; color: #FFFFFF; transparent: true; opacity: 0; depthWrite: false"></a-box>
+            <a-box id="zona-hit-bios" class="zona-seleccionable" data-component="bios"
+                position="-0.076 0.008 0.016" width="0.022" height="0.016" depth="0.020"
+                material="shader: flat; color: #FFFFFF; transparent: true; opacity: 0; depthWrite: false"></a-box>
+
+            <!-- La etiqueta espacial queda junto al componente activo y mira hacia la cámara XR. -->
+            <a-entity id="etiqueta-espacial" visible="false">
+                <a-plane
+                    position="0 0 -0.001"
+                    width="0.105"
+                    height="0.020"
+                    material="shader: flat; color: #07121B; transparent: true; opacity: 0.9; side: double">
+                </a-plane>
+                <a-text
+                    id="texto-etiqueta"
+                    position="0 0 0.001"
+                    value=""
+                    color="#FFE000"
+                    align="center"
+                    width="0.098"
+                    wrap-count="22"
+                    side="double">
+                </a-text>
+            </a-entity>
+        </a-entity>
+
+        <!-- La pose de la retícula sigue directamente la superficie detectada. -->
+        <a-entity id="reticula" visible="false">
+            <a-ring
+                rotation="-90 0 0"
+                radius-inner="0.045"
+                radius-outer="0.06"
+                color="#00E5FF"
+                material="shader: flat; side: double">
+            </a-ring>
+            <a-circle
+                rotation="-90 0 0"
+                radius="0.012"
+                color="#FFFFFF"
+                material="shader: flat; side: double">
+            </a-circle>
+        </a-entity>
+
+        <a-entity camera></a-entity>
+    </a-scene>
+</body>
+</html>

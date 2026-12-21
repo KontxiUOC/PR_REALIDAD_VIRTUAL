@@ -35,7 +35,7 @@
                 <p class="ar-summary">Experiencia diseñada para dispositivos móviles compatibles con WebXR.</p>
                 <p>Abre la escena a pantalla completa, inicia AR y apunta una superficie iluminada. Toca el lugar elegido para colocar la placa y toca sus componentes para consultar sus fichas.</p>
                 <p id="ar-status" role="status">Comprobando compatibilidad WebXR con este dispositivo…</p>
-                <a id="ar-link" class="text-link" href="./escena.html?modo=ar">Abrir escena AR a pantalla completa</a>
+                <a id="ar-link" class="text-link" href="./escena-ar.html">Abrir escena AR a pantalla completa</a>
                 <p id="ar-fallback" class="fallback-message" hidden>Este navegador o dispositivo no admite immersive-ar. Puedes regresar a <a href="./index.html">Inicio</a> y utilizar la exploración tridimensional.</p>
             </section>
         </main>
@@ -67,8 +67,11 @@
                     link.setAttribute("aria-disabled", "true");
                 }
             }).catch(function () {
-                status.textContent = "No ha sido posible comprobar la compatibilidad WebXR.";
-                fallback.hidden = false;
+                // Una consulta no concluyente no implica incompatibilidad.
+                // La escena AR realiza su propia comprobación al abrirse.
+                status.textContent = "";
+                status.hidden = true;
+                fallback.hidden = true;
             });
         }());
     </script>
