@@ -3,11 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Experiencia de realidad aumentada WebXR de la placa Gigabyte GA-8I945GMF, con colocación sobre superficies y selección de componentes.">
-    <title>Realidad aumentada — Tecnología en tus manos</title>
+    <meta name="description" content="Prototipo V4.42 WebXR con selección táctil ampliada de componentes de la placa Gigabyte GA-8I945GMF.">
+    <title>GIGABYTE WebXR · V4.42</title>
 
-    <!-- A-Frame establece la sesión WebXR y gestiona la cámara inmersiva del dispositivo. -->
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Inter:wght@400;500;600;700&amp;display=swap">
     <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
     <script>
         // Expone fichas reutilizables y conserva únicamente especificaciones contrastadas.
@@ -156,12 +154,7 @@
             }
         };
 
-        /**
-         * Gestiona la colocación mediante WebXR Hit Test y la exploración de los componentes.
-         * La cámara y el ciclo de sesión se delegan en A-Frame; las poses XR determinan
-         * la posición del modelo de escala física y el rayo de selección.
-         * Referencias: https://aframe.io/docs/1.6.0/ y https://immersive-web.github.io/hit-test/.
-         */
+        // Gestiona la colocación por Hit Test y la exploración táctil de componentes.
         AFRAME.registerComponent('hit-test-webxr-directo', {
             schema: {
                 reticle: { type: 'selector' },
@@ -234,7 +227,7 @@
 
                 this.updateModeUI();
                 this.report('Modo activo: colocación.');
-                this.report('Escena AR preparada. Pulsa el botón AR y busca una superficie.');
+                this.report('Página V4.42 cargada. Entra en AR y busca una superficie.');
                 this.checkSupport();
             },
 
@@ -357,10 +350,6 @@
                 this.startSession();
             },
 
-            /**
-             * Obtiene la sesión iniciada por A-Frame y solicita el espacio de referencia
-             * y la fuente de Hit Test utilizados para localizar superficies reales.
-             */
             startSession: async function () {
                 var renderer = this.el.sceneEl.renderer;
                 var session = renderer && renderer.xr && renderer.xr.getSession();
@@ -632,7 +621,6 @@
                 this.stopSession();
             },
 
-            /** Libera los listeners y la fuente de Hit Test al finalizar la sesión inmersiva. */
             stopSession: function () {
                 if (this.session) {
                     this.session.removeEventListener('select', this.onSelect);
@@ -825,62 +813,14 @@
                 max-height: 10vh;
             }
         }
-
-        /* Identidad editorial del sitio. El fondo general permanece transparente para
-           que la composición de WebXR muestre el entorno real. Solo los paneles tienen fondo. */
-        body {
-            font-family: Inter, Arial, sans-serif;
-        }
-
-        #panel,
-        #info-panel {
-            background: rgba(231, 231, 228, 0.94);
-            color: #171717;
-            border: 1px solid rgba(23, 23, 23, 0.22);
-            border-radius: 0;
-            box-shadow: none;
-        }
-
-        #panel h1,
-        #info-title {
-            font-family: "Barlow Condensed", "Arial Narrow", Impact, sans-serif;
-            text-transform: uppercase;
-            font-weight: 800;
-        }
-
-        #modo,
-        #info-title {
-            color: #A63C18;
-        }
-
-        #estado {
-            background: rgba(255, 255, 255, 0.3);
-            border-left-color: #C94B20;
-        }
-
-        #panel details {
-            border-top-color: rgba(23, 23, 23, 0.22);
-        }
-
-        #info-panel .info-field strong {
-            color: #171717;
-        }
-
-        #recolocar-placa,
-        #cerrar-info {
-            background: #E7E7E4;
-            color: #171717;
-            border: 1px solid rgba(23, 23, 23, 0.4);
-            border-radius: 0;
-        }
     </style>
 </head>
 <body>
     <main id="panel" aria-live="polite">
-        <h1>Tecnología en tus manos</h1>
+        <h1>GIGABYTE · V4.42</h1>
         <p id="modo"><strong>Modo: colocación</strong></p>
         <p id="estado" role="status">Preparando WebXR…</p>
-        <p id="instrucciones">Pulsa el botón AR, apunta a una superficie y toca para colocar la placa.</p>
+        <p id="instrucciones">Apunta a una superficie y toca para colocar la placa.</p>
         <button id="recolocar-placa" type="button" hidden>Recolocar placa</button>
 
         <section id="info-panel" aria-live="polite" aria-labelledby="info-title" hidden>
@@ -894,6 +834,16 @@
             <p class="info-field"><strong>Relación:</strong> <span id="info-relation"></span></p>
         </section>
 
+        <!-- La nota técnica queda plegada para reducir la obstrucción durante AR. -->
+        <details>
+            <summary>Detalles del modelo</summary>
+            <p>Base MicroATX 0,244 × 0,244 m; grosor 0,0016 m. La fotografía 2048 × 2048 se conserva como textura superior. X sigue el ancho de la imagen; su borde superior corresponde a −Z y el inferior a +Z.</p>
+            <p>Se refinan las ranuras PCI/PCI Express y el conjunto LGA775. La abertura del IDE conserva visibles los pines de la textura y se desplaza hacia +Z tomando como referencia el ATX de 24 pines.</p>
+            <p>La V4.42 amplía la selección táctil a las ranuras, los chipsets, el almacenamiento, la alimentación, la pila, los condensadores, los puertos traseros y el BIOS.</p>
+            <p>La selección ampliada se simula en escritorio con rayos sintéticos. Este entorno no ofrece una sesión immersive-ar; la cobertura de las áreas y su alineación táctil requieren validación en móvil.</p>
+            <p>Especificaciones consultadas en la <a href="https://www.gigabyte.com/Motherboard/GA-8I945GMF-rev-1x/sp" target="_blank" rel="noopener noreferrer">ficha oficial de GIGABYTE</a> y en su <a href="https://www.gigabyte.com/Motherboard/GA-8I945GMF-rev-1x/support#support-dl-manual" target="_blank" rel="noopener noreferrer">sección de soporte y manuales</a>.</p>
+        </details>
+
         <!-- El historial solo ocupa espacio al desplegar el diagnóstico. -->
         <details>
             <summary>Diagnóstico</summary>
@@ -901,8 +851,6 @@
         </details>
     </main>
 
-    <!-- Escena inmersiva independiente. No se asigna un fondo opaco ni una cámara orbital:
-         la vista del entorno y las poses de cámara proceden de la sesión WebXR. -->
     <a-scene
         webxr="referenceSpaceType: local; requiredFeatures: local; optionalFeatures: hit-test, dom-overlay; overlayElement: #panel"
         xr-mode-ui="XRMode: ar; enterAREnabled: true; enterVREnabled: false"
