@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Explora la placa base Gigabyte GA-8I945GMF mediante realidad aumentada WebXR.">
+    <title>Explora — Tecnología en tus manos</title>
+    <link rel="stylesheet" href="./css/site.css">
+</head>
+<body>
+    <a class="visually-hidden" href="#contenido">Saltar al contenido</a>
+    <!-- La navegación lateral permanece disponible durante la consulta de compatibilidad y las instrucciones. -->
+    <div class="interior-layout">
+        <aside class="home-copy interior-sidebar" aria-label="Identidad y navegación principal">
+            <p class="eyebrow">Proyecto de divulgación tecnológica</p>
+            <h1 class="home-title">Tecnología<br>en tus manos</h1>
+            <p class="home-subtitle">Anatomía de un ordenador</p>
+            <div class="home-menu-wrap">
+                <!-- aria-current identifica semántica y visualmente la página activa. -->
+                <nav class="home-menu" aria-label="Navegación principal">
+                    <ul>
+                        <li><a href="./index.html">Inicio</a></li>
+                        <li><a href="./conoce.html">Conoce</a></li>
+                        <li><a href="./explora.html" aria-current="page">Explora</a></li>
+                        <li><a href="./recursos.html">Recursos</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </aside>
+
+        <main class="page-main" id="contenido">
+            <!-- La experiencia inmersiva se inicia en la escena independiente y conserva sus diagnósticos WebXR. -->
+            <section class="ar-section" aria-labelledby="mode-ar">
+                <h1 class="section-title-common" id="mode-ar">Realidad aumentada WebXR</h1>
+                <p class="ar-summary">Experiencia diseñada para dispositivos móviles compatibles con WebXR.</p>
+                <p>Abre la escena a pantalla completa, inicia AR y apunta una superficie iluminada. Toca el lugar elegido para colocar la placa y toca sus componentes para consultar sus fichas.</p>
+                <p id="ar-status" role="status">Comprobando compatibilidad WebXR con este dispositivo…</p>
+                <a id="ar-link" class="text-link" href="./escena.html?modo=ar">Abrir escena AR a pantalla completa</a>
+                <p id="ar-fallback" class="fallback-message" hidden>Este navegador o dispositivo no admite immersive-ar. Puedes regresar a <a href="./index.html">Inicio</a> y utilizar la exploración tridimensional.</p>
+            </section>
+        </main>
+    </div>
+    <footer class="site-footer">
+        <p>Concepción Sánchez Málvarez · Realidad Virtual · Grado en Técnicas de Interacción Digital y Multimedia · UOC · Diciembre 2026</p>
+        <p><a href="./recursos.html">Fuentes y créditos</a></p>
+    </footer>
+    <script>
+        // La comprobación previa evita iniciar una sesión que el contexto o el navegador no admiten.
+        (function () {
+            var status = document.querySelector("#ar-status");
+            var fallback = document.querySelector("#ar-fallback");
+            var link = document.querySelector("#ar-link");
+
+            if (!window.isSecureContext || !navigator.xr) {
+                status.textContent = "La realidad aumentada no está disponible en esta conexión o navegador.";
+                fallback.hidden = false;
+                link.setAttribute("aria-disabled", "true");
+                return;
+            }
+
+            navigator.xr.isSessionSupported("immersive-ar").then(function (supported) {
+                if (supported) {
+                    status.textContent = "Dispositivo compatible con WebXR. Puedes iniciar la escena inmersiva.";
+                } else {
+                    status.textContent = "Este dispositivo no admite una sesión immersive-ar.";
+                    fallback.hidden = false;
+                    link.setAttribute("aria-disabled", "true");
+                }
+            }).catch(function () {
+                status.textContent = "No ha sido posible comprobar la compatibilidad WebXR.";
+                fallback.hidden = false;
+            });
+        }());
+    </script>
+</body>
+</html>

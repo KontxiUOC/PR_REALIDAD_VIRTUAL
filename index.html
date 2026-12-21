@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Tecnología en tus manos: anatomía interactiva de una placa base Gigabyte GA-8I945GMF.">
+    <title>Tecnología en tus manos — Anatomía de un ordenador</title>
+    <link rel="stylesheet" href="./css/site.css">
+</head>
+<body>
+    <a class="visually-hidden" href="#contenido">Saltar al contenido</a>
+    <main class="home" id="contenido">
+        <!-- La columna izquierda reúne la identidad del proyecto y la navegación principal. -->
+        <section class="home-copy" aria-labelledby="home-title">
+            <p class="eyebrow">Proyecto de divulgación tecnológica</p>
+            <h1 class="home-title" id="home-title">Tecnología<br>en tus manos</h1>
+            <p class="home-subtitle">Anatomía de un ordenador</p>
+            <div class="home-menu-wrap">
+                <!-- aria-current identifica semántica y visualmente la página activa. -->
+                <nav class="home-menu" aria-label="Navegación principal">
+                    <ul>
+                        <li><a href="./index.html" aria-current="page">Inicio</a></li>
+                        <li><a href="./conoce.html">Conoce</a></li>
+                        <li><a href="./explora.html">Explora</a></li>
+                        <li><a href="./recursos.html">Recursos</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </section>
+
+        <!-- El título común precede al visor integrado; la escena se conserva en un documento independiente. -->
+        <section class="home-visual" aria-labelledby="viewer-caption">
+            <h1 class="section-title-common home-section-title" id="viewer-caption">Exploración tridimensional</h1>
+            <iframe
+                class="home-viewer"
+                src="./escena.html?modo=3d&compacto=1&v=5.4.3"
+                title="Modelo tridimensional interactivo de la placa Gigabyte GA-8I945GMF"
+                allow="fullscreen"
+                loading="eager">
+            </iframe>
+        </section>
+    </main>
+    <footer class="site-footer">
+        <p>Concepción Sánchez Málvarez · Realidad Virtual · Grado en Técnicas de Interacción Digital y Multimedia · UOC · Diciembre 2026</p>
+        <p><a href="./recursos.html">Fuentes y créditos</a></p>
+    </footer>
+</body>
+</html>

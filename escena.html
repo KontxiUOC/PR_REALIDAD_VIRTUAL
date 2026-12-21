@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <meta name="description" content="Escena interactiva 3D y WebXR de la placa Gigabyte GA-8I945GMF.">
+    <title>Exploración tridimensional — Tecnología en tus manos</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="./css/escena.css">
+    <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+    <!-- Los datos comunes se cargan antes de registrar la geometría y la experiencia interactiva. -->
+    <script src="./js/componentes.js"></script>
+    <!-- El parámetro de versión evita reutilizar lógica de escena obsoleta desde la caché del navegador. -->
+    <script src="./js/escena.js?v=5.4.3"></script>
+</head>
+<body class="mode-3d">
+    <!-- La interfaz HTML se superpone a la escena y funciona como DOM Overlay durante WebXR. -->
+    <div id="xr-overlay">
+        <main id="scene-ui" aria-live="polite">
+            <h1>Tecnología en tus manos</h1>
+            <p id="scene-mode">Modo: exploración 3D</p>
+            <p id="scene-status" role="status">Preparando el modelo…</p>
+            <p id="scene-instructions">Arrastra para girar; selecciona una zona para leer su ficha.</p>
+            <p id="enter-ar-help" hidden>Inicia AR con el control del navegador. La placa se coloca al tocar con una superficie detectada.</p>
+            <button id="reposition-board" type="button" hidden>Recolocar placa</button>
+            <div id="scene-controls" aria-label="Controles de la vista tridimensional">
+                <button id="rotate-left" type="button" aria-label="Girar a la izquierda">Izq.</button>
+                <button id="rotate-right" type="button" aria-label="Girar a la derecha">Der.</button>
+                <button id="zoom-in" type="button" aria-label="Acercar">Acerca</button>
+                <button id="zoom-out" type="button" aria-label="Alejar">Aleja</button>
+                <button id="reset-view" type="button">Restablecer</button>
+            </div>
+            <details>
+                <summary>Diagnóstico</summary>
+                <ol id="diagnostics"></ol>
+            </details>
+        </main>
+
+        <section id="component-info" aria-live="polite" aria-labelledby="component-title" hidden>
+            <header>
+                <h2 id="component-title"></h2>
+                <button id="close-component" type="button">Cerrar</button>
+            </header>
+            <p><strong>Identificación:</strong> <span id="component-identification"></span></p>
+            <p id="component-description"></p>
+            <p><strong>Ubicación:</strong> <span id="component-location"></span></p>
+            <p><strong>Relación:</strong> <span id="component-relation"></span></p>
+        </section>
+    </div>
+
+    <!-- A-Frame agrupa activos, iluminación, modelo, retícula y cámara en una escena compartida por 3D y AR. -->
+    <a-scene
+        id="board-scene"
+        background="color: #E7E7E4"
+        renderer="antialias: true; colorManagement: true"
+        webxr="referenceSpaceType: local; requiredFeatures: local; optionalFeatures: hit-test, dom-overlay; overlayElement: #xr-overlay"
+        xr-mode-ui="XRMode: ar; enterAREnabled: true; enterVREnabled: false"
+        board-experience>
+        <a-assets timeout="10000">
+            <img id="board-texture" src="./assets/images/placa-gigabyte.webp" alt="">
+        </a-assets>
+        <!-- El modelo y las zonas seleccionables comparten el mismo sistema local de coordenadas. -->
+        <a-entity light="type: ambient; intensity: 1.1"></a-entity>
+        <a-entity light="type: directional; intensity: 0.5" position="-1 2 1"></a-entity>
+        <a-entity id="board" board-model></a-entity>
+        <!-- La retícula representa el plano detectado por WebXR Hit Test para colocar o recolocar la placa. -->
+        <a-entity id="reticle" visible="false">
+            <a-ring rotation="-90 0 0" radius-inner="0.045" radius-outer="0.06" color="#00E5FF" material="shader: flat; side: double"></a-ring>
+            <a-circle rotation="-90 0 0" radius="0.012" color="#FFFFFF" material="shader: flat; side: double"></a-circle>
+        </a-entity>
+        <!-- La cámara se controla desde board-experience; se desactiva el control orbital integrado de A-Frame. -->
+        <a-camera id="scene-camera" position="0 0.25 0.34" fov="65" look-controls="enabled: false" wasd-controls-enabled="false"></a-camera>
+    </a-scene>
+</body>
+</html>

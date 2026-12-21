@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Conoce la placa base Gigabyte GA-8I945GMF y las funciones de sus componentes principales.">
+    <title>Conoce — Tecnología en tus manos</title>
+    <link rel="stylesheet" href="./css/site.css">
+    <script src="./js/componentes.js" defer></script>
+    <script src="./js/site.js" defer></script>
+</head>
+<body>
+    <a class="visually-hidden" href="#contenido">Saltar al contenido</a>
+    <!-- El panel lateral conserva la identidad y la navegación en las páginas interiores. -->
+    <div class="interior-layout">
+        <aside class="home-copy interior-sidebar" aria-label="Identidad y navegación principal">
+            <p class="eyebrow">Proyecto de divulgación tecnológica</p>
+            <h1 class="home-title">Tecnología<br>en tus manos</h1>
+            <p class="home-subtitle">Anatomía de un ordenador</p>
+            <div class="home-menu-wrap">
+                <!-- aria-current identifica semántica y visualmente la página activa. -->
+                <nav class="home-menu" aria-label="Navegación principal">
+                    <ul>
+                        <li><a href="./index.html">Inicio</a></li>
+                        <li><a href="./conoce.html" aria-current="page">Conoce</a></li>
+                        <li><a href="./explora.html">Explora</a></li>
+                        <li><a href="./recursos.html">Recursos</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </aside>
+
+        <main class="page-main" id="contenido">
+            <section aria-labelledby="components-title">
+                <h1 class="section-title-common" id="components-title">Componentes de la placa base</h1>
+                <!-- La retícula se genera desde componentes.js; cada botón abre su ficha en el diálogo accesible. -->
+                <div class="component-grid" id="componentes-lista"></div>
+            </section>
+
+            <!-- El contenido de la ficha se actualiza al seleccionar un componente. -->
+            <dialog class="component-dialog" id="component-dialog" aria-labelledby="dialog-title">
+                <div class="dialog-header">
+                    <h2 id="dialog-title"></h2>
+                    <button id="dialog-close" type="button" aria-label="Cerrar ficha">Cerrar</button>
+                </div>
+                <img id="dialog-image" src="" alt="" width="108" height="108">
+                <div class="dialog-copy">
+                    <p><strong>Identificación:</strong> <span id="dialog-identification"></span></p>
+                    <p><strong>Función:</strong> <span id="dialog-description"></span></p>
+                    <p><strong>Ubicación:</strong> <span id="dialog-location"></span></p>
+                    <p><strong>Relación:</strong> <span id="dialog-relation"></span></p>
+                </div>
+            </dialog>
+        </main>
+    </div>
+    <footer class="site-footer">
+        <p>Concepción Sánchez Málvarez · Realidad Virtual · Grado en Técnicas de Interacción Digital y Multimedia · UOC · Diciembre 2026</p>
+        <p><a href="./recursos.html">Fuentes y créditos</a></p>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,276 @@
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: #E7E7E4;
+    color: #171717;
+    font-family: Inter, Arial, sans-serif;
+}
+
+/* El modo compacto reserva una franja inferior para controles, fuera del área de renderizado. */
+a-scene {
+    position: fixed;
+    inset: 0;
+}
+
+.compact-view a-scene {
+    bottom: 5rem !important;
+    height: calc(100% - 5rem) !important;
+}
+
+/* La capa HTML contiene controles, diagnóstico y ayuda accesibles sobre la escena. */
+#xr-overlay {
+    position: fixed;
+    z-index: 3;
+    top: max(0.65rem, env(safe-area-inset-top));
+    left: max(0.65rem, env(safe-area-inset-left));
+    width: min(26rem, calc(100vw - 1.3rem));
+    max-height: 34vh;
+    pointer-events: none;
+}
+
+#scene-ui {
+    position: relative;
+    width: 100%;
+    max-height: inherit;
+    overflow: auto;
+    padding: 0.65rem 0.75rem;
+    background: rgba(231, 231, 228, 0.94);
+    color: #171717;
+    font-size: 0.78rem;
+    line-height: 1.4;
+    backdrop-filter: blur(2px);
+    pointer-events: auto;
+}
+
+#scene-ui h1 {
+    margin: 0 0 0.4rem;
+    font-family: "Barlow Condensed", "Arial Narrow", Impact, sans-serif;
+    font-size: 1.35rem;
+    font-weight: 800;
+    line-height: 0.95;
+    text-transform: uppercase;
+}
+
+#scene-ui p {
+    margin: 0.3rem 0;
+}
+
+#scene-status {
+    color: #4b4b48;
+}
+
+#scene-mode {
+    color: #A63C18;
+    font-weight: 700;
+}
+
+#scene-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-top: 0.55rem;
+}
+
+#scene-ui button {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0.45rem 0.65rem;
+    border: 1px solid rgba(23, 23, 23, 0.4);
+    border-radius: 0;
+    background: #E7E7E4;
+    color: #171717;
+    font: inherit;
+    font-weight: 600;
+    touch-action: manipulation;
+}
+
+#scene-ui button:hover {
+    background: #d7d7d3;
+}
+
+#scene-ui [hidden] {
+    display: none !important;
+}
+
+#scene-ui details {
+    margin-top: 0.45rem;
+    border-top: 1px solid rgba(23, 23, 23, 0.24);
+    padding-top: 0.35rem;
+}
+
+#scene-ui summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+#diagnostics {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    max-height: 18vh;
+    overflow: auto;
+    margin: 0.35rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.68rem;
+}
+
+#diagnostics li {
+    padding: 0.18rem 0;
+    border-bottom: 1px solid rgba(23, 23, 23, 0.14);
+    overflow-wrap: anywhere;
+}
+
+/* El panel de selección se mantiene anclado al borde inferior durante la sesión AR. */
+#component-info {
+    position: fixed;
+    z-index: 4;
+    right: max(0.65rem, env(safe-area-inset-right));
+    bottom: max(0.65rem, env(safe-area-inset-bottom));
+    left: max(0.65rem, env(safe-area-inset-left));
+    width: min(29rem, calc(100vw - 1.3rem));
+    max-height: 34vh;
+    overflow-y: auto;
+    margin: 0 auto;
+    padding: 0.75rem 0.85rem;
+    background: rgba(231, 231, 228, 0.96);
+    color: #171717;
+    font-size: 0.82rem;
+    line-height: 1.4;
+    backdrop-filter: blur(3px);
+    pointer-events: auto;
+}
+
+#component-info[hidden] {
+    display: none;
+}
+
+#component-info header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+#component-info h2 {
+    margin: 0;
+    color: #A63C18;
+    font-family: "Barlow Condensed", "Arial Narrow", Impact, sans-serif;
+    font-size: 1.5rem;
+    line-height: 1;
+    text-transform: uppercase;
+}
+
+#component-info p {
+    margin: 0.45rem 0 0;
+}
+
+#component-info strong {
+    font-weight: 700;
+}
+
+#enter-ar-help {
+    color: #4b4b48;
+}
+
+body.mode-ar #scene-controls {
+    display: none;
+}
+
+body.mode-3d #enter-ar-help,
+body.mode-3d #reposition-board {
+    display: none;
+}
+
+body.mode-ar #reposition-board {
+    display: inline-block;
+    width: 100%;
+    margin-top: 0.4rem;
+}
+
+body.mode-3d a-enter-ar,
+body.mode-3d .a-enter-ar,
+body.mode-3d .a-enter-vr {
+    display: none !important;
+}
+
+body.mode-ar .a-enter-vr {
+    display: none !important;
+}
+
+body.mode-compact #scene-ui {
+    width: 100%;
+    max-height: none;
+    overflow: visible;
+    padding: 0.25rem;
+}
+
+/* En Inicio los controles ocupan la franja reservada y quedan centrados bajo el modelo. */
+body.mode-compact #xr-overlay {
+    top: auto;
+    right: 0;
+    bottom: 0.45rem;
+    left: 0;
+    width: max-content;
+    max-width: calc(100vw - 0.8rem);
+    max-height: none;
+    overflow: visible;
+    margin: 0 auto;
+}
+
+body.mode-compact #scene-ui h1,
+body.mode-compact #scene-mode,
+body.mode-compact #scene-status,
+body.mode-compact #scene-instructions,
+body.mode-compact #scene-ui details {
+    display: none;
+}
+
+body.mode-compact #scene-controls {
+    flex-wrap: nowrap;
+    gap: 0.2rem;
+    margin: 0;
+}
+
+body.mode-compact #scene-ui button {
+    min-width: 2.35rem;
+    min-height: 2.5rem;
+    padding: 0.35rem 0.45rem;
+    font-size: 0.7rem;
+}
+
+body.mode-compact #reset-view {
+    min-width: 4.4rem;
+}
+
+.a-enter-ar {
+    right: 0.7rem !important;
+    bottom: 0.7rem !important;
+}
+
+canvas.a-canvas {
+    touch-action: none;
+}
+
+@media (max-width: 480px) {
+    /* Se conserva un área táctil suficiente y se limita la ocupación de los paneles en móviles. */
+    #scene-ui {
+        width: min(14.5rem, calc(100vw - 1.2rem));
+        max-height: 29vh;
+        padding: 0.55rem 0.6rem;
+        font-size: 0.72rem;
+    }
+
+    #scene-ui h1 {
+        font-size: 1.2rem;
+    }
+
+    #component-info {
+        max-height: 33vh;
+        padding: 0.6rem 0.7rem;
+        font-size: 0.77rem;
+    }
+}
